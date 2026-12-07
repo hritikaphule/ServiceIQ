@@ -1,0 +1,149 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --panel: #111827;
+  --border: rgba(232, 230, 223, 0.14);
+  --text: #e8e6df;
+  --text-secondary: #9ca3af;
+  --cyan: #22d3c8;
+  --orange: #ff7a1a;
+  --red: #ff4d4f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.app__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.app__header h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.7rem;
+}
+
+.app__subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  max-width: 46ch;
+}
+
+.app__empty {
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+}
+
+.app__empty code {
+  color: var(--orange);
+}
+
+.connection-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  height: fit-content;
+}
+
+.connection-badge--up {
+  color: var(--cyan);
+}
+
+.connection-badge--down {
+  color: var(--orange);
+}
+
+.machine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.machine-card {
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--cyan);
+  border-radius: 6px;
+  padding: 1.25rem;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.machine-card.status-warning {
+  border-top-color: var(--orange);
+}
+
+.machine-card.status-fault {
+  border-top-color: var(--red);
+}
+
+.machine-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+}
+
+.machine-card__id {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.machine-card__status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+}
+
+.machine-card__metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.metric-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+  margin-bottom: 0.2rem;
+}
+
+.metric-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.machine-card__chart {
+  margin-bottom: 0.75rem;
+}
+
+.machine-card__footer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
