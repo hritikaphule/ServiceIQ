@@ -7,6 +7,7 @@ from fastapi import WebSocket
 
 from . import config
 from .models import TelemetryReading
+from .diagnostics import DiagnosticEngine
 
 logger = logging.getLogger("plc_dashboard.state")
 
@@ -19,6 +20,7 @@ class TelemetryStore:
     """
 
     def __init__(self, history_length: int = config.HISTORY_LENGTH) -> None:
+        self.diagnostics = DiagnosticEngine()
         self._history_length = history_length
         self._latest: Dict[str, TelemetryReading] = {}
         self._history: Dict[str, Deque[TelemetryReading]] = {}
@@ -32,6 +34,7 @@ class TelemetryStore:
                 reading.machine_id, deque(maxlen=self._history_length)
             )
             history.append(reading)
+            self.diagnostics.ingest(reading)
         await self._broadcast(reading)
 
     def snapshot(self) -> Dict[str, dict]:
@@ -59,7 +62,7 @@ class TelemetryStore:
                 self._connections.remove(ws)
 
     async def _broadcast(self, reading: TelemetryReading) -> None:
-        message = {"type": "telemetry", "data": reading.model_dump(mode="json")}
+        message = {"type": "telemetry", "data": reading.model_dump(mode="json"), "diagnostics": self.diagnostics.snapshot()}
         async with self._lock:
             connections = list(self._connections)
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { MachinesSnapshot, ServerMessage } from '../types'
+import type { MachinesSnapshot, ServerMessage, Diagnostics } from '../types'
 
 const HISTORY_LIMIT = 60
 const RECONNECT_DELAY_MS = 2000
@@ -13,6 +13,7 @@ function wsUrlFromApiBase(apiBase: string): string {
 
 export function useTelemetrySocket(apiBase: string) {
   const [machines, setMachines] = useState<MachinesSnapshot>({})
+  const [diagnostics, setDiagnostics] = useState<Diagnostics>({processed: 0, active: [], history: [], events: []})
   const [connected, setConnected] = useState(false)
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -28,6 +29,7 @@ export function useTelemetrySocket(apiBase: string) {
 
       socket.onmessage = (event) => {
         const message: ServerMessage = JSON.parse(event.data)
+        if (message.diagnostics) setDiagnostics(message.diagnostics)
         if (message.type === 'snapshot') {
           setMachines(message.data)
         } else if (message.type === 'telemetry') {
@@ -61,5 +63,5 @@ export function useTelemetrySocket(apiBase: string) {
     }
   }, [apiBase])
 
-  return { machines, connected }
+  return { machines, connected, diagnostics }
 }

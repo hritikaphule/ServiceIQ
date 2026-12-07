@@ -24,7 +24,7 @@ async def lifespan(app: FastAPI):
         await asyncio.gather(*_background_tasks, return_exceptions=True)
 
 
-app = FastAPI(title="PLC Telemetry Dashboard", lifespan=lifespan)
+app = FastAPI(title="ServiceIQ", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -50,12 +50,17 @@ async def machine_history(machine_id: str) -> list:
     return store.machine_history(machine_id)
 
 
+@app.get("/api/diagnostics")
+async def diagnostics() -> dict:
+    return store.diagnostics.snapshot()
+
+
 @app.websocket("/ws")
 async def telemetry_ws(websocket: WebSocket) -> None:
     await store.connect(websocket)
     try:
         # Prime the client immediately instead of making it wait for the next tick.
-        await websocket.send_json({"type": "snapshot", "data": store.snapshot()})
+        await websocket.send_json({"type": "snapshot", "data": store.snapshot(), "diagnostics": store.diagnostics.snapshot()})
         while True:
             # The client doesn't need to send anything; this just keeps the
             # handler alive until the socket closes.

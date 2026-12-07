@@ -147,3 +147,7 @@ body {
   font-size: 0.7rem;
   color: var(--text-secondary);
 }
+.diagnostics { margin-top: 2rem; }
+.event-row { padding: .75rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.event-row time { color: var(--text-secondary); margin-right: .75rem; }
+.diagnostics li { margin-bottom: .5rem; }
