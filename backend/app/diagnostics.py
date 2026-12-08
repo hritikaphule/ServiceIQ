@@ -3,7 +3,7 @@ from collections import deque
 from datetime import timedelta
 from uuid import uuid4
 
-BASELINES = {'press-01': (62, 1.8), 'weld-02': (78, 2.4), 'cnc-03': (55, 1.2), 'conveyor-04': (40, .6)}
+BASELINES = {'press-01': (62, 1.8), 'weld-02': (78, 2.4), 'cnc-03': (55, 1.2), 'conveyor-04': (40, .6), 'serial-05': (55, 1.2)}
 RULES = {
     'D103': ('Combined thermal and vibration anomaly', 'Possible mechanical overload or friction', ['Inspect recent load changes in the simulator.', 'Compare temperature and vibration trends.', 'Verify both signals return to baseline.']),
     'D101': ('Thermal anomaly', 'Possible cooling or load issue', ['Review temperature trend.', 'Check simulated cooling state.']),

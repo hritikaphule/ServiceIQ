@@ -12,10 +12,14 @@ services:
     environment:
       MQTT_BROKER_HOST: mosquitto
       MQTT_EMBED_BROKER: "false"
+      DATABASE_URL: postgresql+asyncpg://serviceiq:serviceiq_dev@postgres:5432/serviceiq
     ports:
       - "8000:8000"
     depends_on:
-      - mosquitto
+      mosquitto:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   simulator:
@@ -26,3 +30,22 @@ services:
     depends_on:
       - mosquitto
     restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: serviceiq
+      POSTGRES_USER: serviceiq
+      POSTGRES_PASSWORD: serviceiq_dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - serviceiq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U serviceiq -d serviceiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  serviceiq_pgdata:

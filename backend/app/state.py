@@ -8,6 +8,8 @@ from fastapi import WebSocket
 from . import config
 from .models import TelemetryReading
 from .diagnostics import DiagnosticEngine
+from .database import db
+from . import fault_lab
 
 logger = logging.getLogger("plc_dashboard.state")
 
@@ -27,7 +29,21 @@ class TelemetryStore:
         self._connections: List[WebSocket] = []
         self._lock = asyncio.Lock()
 
+    async def restore(self):
+        checkpoint, rows = await db.restore(self._history_length)
+        for payload in rows:
+            reading = TelemetryReading.model_validate(payload)
+            self._latest[reading.machine_id] = reading
+            self._history.setdefault(reading.machine_id, deque(maxlen=self._history_length)).append(reading)
+            self.diagnostics.last[reading.machine_id] = reading.timestamp
+        if checkpoint:
+            self.diagnostics.processed = checkpoint['processed']
+            self.diagnostics.active = {i['machine_id']: i for i in checkpoint['active']}
+            self.diagnostics.incidents.extend(checkpoint['history'])
+            self.diagnostics.events.extend(checkpoint['events'])
+
     async def ingest(self, reading: TelemetryReading) -> None:
+        reading = fault_lab.apply(reading)
         async with self._lock:
             self._latest[reading.machine_id] = reading
             history = self._history.setdefault(
@@ -35,6 +51,7 @@ class TelemetryStore:
             )
             history.append(reading)
             self.diagnostics.ingest(reading)
+            await db.save(reading, self.diagnostics.snapshot())
         await self._broadcast(reading)
 
     def snapshot(self) -> Dict[str, dict]:
