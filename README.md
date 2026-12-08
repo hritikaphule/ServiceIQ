@@ -253,6 +253,10 @@ ServiceIQ is a local engineering demonstration, not production industrial contro
 
 ## Attribution and license
 
-Based on the original **PLC Telemetry Dashboard**, copyright (c) 2026 Calvin Estillomo Cabungcal. The original project provides the MQTT telemetry pipeline and live dashboard foundation. ServiceIQ extends that foundation with diagnostics, persistence, serial communication, fault simulation, benchmarking, and an expanded service console.
+ServiceIQ is licensed under the MIT License.
 
-Distributed under the MIT License. See [LICENSE](LICENSE) for the original copyright notice and license terms.
+Copyright © 2026 Hritika Phule — ServiceIQ extensions and enhancements.
+
+The original PLC telemetry dashboard's copyright and license notices are retained in accordance with its original license.
+
+See the LICENSE file for details
